@@ -2,6 +2,14 @@
 
 All notable changes to `qalainau/filament-warp-chart` are documented here.
 
+## [Unreleased]
+
+## [1.0.2] - 2026-11-28
+
+### Fixed
+
+- **"The chart could not be loaded." on a busy server.** When Livewire dropped or cancelled the answer for a lazy chart, a drill-down or a linked filter (it does this under load or when two requests overlap), the chart showed the error right away. It now asks once more and draws the chart; the message only appears when the second try gets no answer either.
+
 ## [1.0.1] - 2026-11-20
 
 ### Fixed
