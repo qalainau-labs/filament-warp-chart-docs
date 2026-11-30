@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-chart` are documented here.
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-11-30
+
+### Fixed
+
+- **Hard-to-read links with a light panel colour.** The drill-down trail ("All › January 2026 › …"), the filter badges of linked charts and the order links in the records table used the panel's `primary-600` as text colour. With Amber, Yellow, Lime or Green it was 2.5–3.2:1 against the background. They now use `primary-700` (the badges `primary-800`), at least 4.5:1 with every Filament colour. Dark mode, lines and fills are unchanged.
+
 ## [1.0.2] - 2026-11-28
 
 ### Fixed
