@@ -4,6 +4,20 @@ All notable changes to `qalainau/filament-warp-chart` are documented here.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
+All of them are off by default: charts that do not use them render exactly as before.
+
+### Added
+
+- Fiscal year and quarter grouping with `perFiscalYear()` and `perFiscalQuarter()`, including drill-down, comparisons and localized labels matching Warp Pivot.
+- 100% stacked bars and areas with `percentStacked()`, original values and category shares in tooltips.
+- A second value axis with `rightAxis()` or `ChartData::rightAxisSeries()`, its own scale and format.
+- Browser-calculated running totals, moving averages and trend lines with `cumulative()`, `movingAverage()` and `trendline()`.
+- Waterfall charts with `waterfall()`, `ChartData::step()` and `ChartData::total()` for changes, subtotals and a final balance.
+- Funnel charts with `funnel()` for ordered stages and conversion shares.
+- Scatter and bubble charts with `scatter()` and `bubble()`, using two or three main measures for coordinates and bubble area.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added

@@ -274,6 +274,28 @@ Dimension::make('status')->labels([...])->label('Status')
 Dimension::relation('customer', 'name')->label('Customer')
 ```
 
+Use fiscal periods for an April–March financial year, with the same keys and names as Warp Pivot:
+
+```php
+WarpChart::make('annual-sales')->query(Order::class)
+    ->perFiscalYear('ordered_at', startsIn: 4, namedByEndYear: false)->sum('total', 'Sales');
+
+WarpChart::make('quarterly-sales')->query(Order::class)
+    ->perFiscalQuarter('ordered_at', startsIn: 4, namedByEndYear: true)->sum('total', 'Sales');
+
+Dimension::date('ordered_at', Bucket::Year)->fiscalYearStartsIn(4)->fiscalYearNamedByEndYear();
+```
+
+Import `Qalainau\FilamentWarpChart\Enums\Bucket` for the dimension example. Fiscal dimensions also work in `->drillDown()`.
+
+| Argument | Meaning |
+| --- | --- |
+| `column` | Required date column |
+| `startsIn` | First month, 1–12; default `4` |
+| `namedByEndYear` | Name by the ending year; default `false` |
+
+The keys stay `2025` and `2025-Q1`. With an April start, fiscal year `2025` covers April 2025 through March 2026; naming by the ending year calls that same period `2026`. A January start uses calendar periods and labels. Fiscal offsets only apply to years and quarters; day, week and month grouping stays unchanged.
+
 ### What to measure
 
 ```php
@@ -694,6 +716,107 @@ WarpChart::make('pipeline')
 - From your own data: `ChartData::make()->flow('Budget', 'Sales', 60)->flow('Sales', 'Travel', 25)`. The steps are worked out from the flows; flows that would go round in a circle are left out. These bands cannot be clicked.
 - The tooltip of a band gives its share of the box it comes from (*34.2% of Meeting*). A flow chart has no legend; `->colors()` by name colors the boxes and the bands that leave them.
 
+## Waterfall
+
+Show how increases and decreases build a running balance, in the supplied category order:
+
+```php
+WarpChart::make('profit')->waterfall('Profit')->money('USD')->dataLabels()
+    ->data(ChartData::make()
+        ->step('Sales', 100000)
+        ->step('Costs', -40000)
+        ->total('Operating profit')
+        ->step('Tax', -12000));
+```
+
+| Method / argument | Meaning |
+| --- | --- |
+| `waterfall(total: null)` | Optional label for an automatically appended total bar |
+| `step(label, value, key: null)` | Add a change to the first main series; optional key defaults to the label |
+| `total(label, key: null)` | Add a subtotal without resetting the running balance |
+
+Only the first main series is used. Total bars show the balance from zero and cannot drill down or select. Positive and negative changes use the existing increase/decrease colors. Stacking, overlays, comparison and a right axis are not used. A named final total is not appended to records or empty results.
+
+## Funnel
+
+Show the remaining volume through stages, keeping the supplied order:
+
+```php
+WarpChart::make('pipeline')->funnel()->height(320)
+    ->data(ChartData::make()->labels(['Visitors', 'Leads', 'Won'])
+        ->series('People', [1000, 250, 50]));
+```
+
+| Method / argument | Meaning |
+| --- | --- |
+| `funnel()` | Draw stages from the first main series; no arguments |
+| `height(height)` | Usual chart height in pixels, for example `320` |
+
+Band widths are relative to the first stage, with a minimum of 2%. The tooltip includes the share of the first and previous stages. Stage keys or names can have colors through `->colors()`. Click, touch and keyboard selection/drill-down work as for bars. No legend is shown. Stacking, overlays and a right axis are not used.
+
+## Scatter and bubble
+
+Compare two measures for each category; add a third measure to size bubbles by area:
+
+```php
+WarpChart::make('customers')->query(Order::class)->groupByRelation('customer')
+    ->sum('ad_cost', 'Ad spend')->sum('total', 'Sales')->scatter();
+
+WarpChart::make('customer-profit')->query(Order::class)->groupByRelation('customer')
+    ->sum('ad_cost', 'Ad spend')->sum('total', 'Sales')->sum('profit', 'Profit')->bubble();
+```
+
+| Method / argument | Meaning |
+| --- | --- |
+| `scatter()` | First main series is x, second is y; no arguments |
+| `bubble()` | The third main series controls area; no arguments |
+
+The same layout works with `ChartData::series()`. At least two main series are required; points with missing coordinates are omitted. Bubble radius is at least 4px and at most 8% of the chart height (when the chart height allows that minimum). Category keys/names can have colors through `->colors()`. Large bubbles are drawn first. Arrow keys visit points in category order; “Other” has a tooltip but cannot select or drill. No legend or point labels are shown. Stacking, overlays and a right axis are not used; both axes use the chart's value format.
+
+## Running totals, moving averages and trend lines
+
+Add lines calculated in the browser from the visible main series, also for `->js()` data, selected periods and drill-down results:
+
+```php
+WarpChart::make('sales')->bar()->query(Order::class)
+    ->perMonth('ordered_at')->sum('total', 'Sales')
+    ->cumulative(label: 'Sales to date')
+    ->movingAverage(periods: 3)
+    ->trendline();
+```
+
+| Method / argument | Meaning |
+| --- | --- |
+| `cumulative(condition: true, label: null, rightAxis: true)` | Running sum; uses the right axis by default |
+| `movingAverage(periods: 3, label: null)` | Mean of the current and previous n−1 numeric values; `null` or fewer than 2 disables it |
+| `trendline(condition: true, label: null)` | Least-squares fit over numeric, completed categories |
+
+`condition`, `label` and `periods` accept closures where declared by these methods. When several main series are visible, their category totals form the source. A running sum skips initial nulls and treats later nulls as zero. A moving average requires a complete numeric window. Trend lines need two completed points and extend across all categories, including the partial period. Lines appear in tooltips, the accessible table, CSV and the toggleable legend. Only bar, line and area support overlays; 100% stacking ignores them. Right axes are disabled for horizontal charts.
+
+## A second value axis on the right
+
+Give a measure with a different unit its own scale and format:
+
+```php
+WarpChart::make('sales-and-margin')->query(Order::class)
+    ->perMonth('ordered_at')->sum('total', 'Sales')->average('margin_rate', 'Margin %')
+    ->money('USD')->rightAxis('m1', label: 'Margin', format: 'percent', decimals: 1);
+
+ChartData::make()->labels(['Jan', 'Feb'])->series('Sales', [120, 150])
+    ->rightAxisSeries('Margin %', [12, 15]);
+```
+
+| `rightAxis()` argument | Meaning |
+| --- | --- |
+| `series` | Required label or key, an array of them, or a closure; query measure keys start at `m0` |
+| `label` | Optional axis caption or closure |
+| `format` | `null` inherits the left format; otherwise `decimal`, `percent` or `money` |
+| `decimals` | Optional decimal places |
+| `suffix` | Optional text after the value |
+| `type` | Default type for series without their own type; default `'line'` |
+
+`ChartData::rightAxisSeries(label, values, type: 'line', color: null, key: null)` adds a series on the right axis (drawn as a line unless you give another type). Right series are not stacked. Tooltips, data labels and the accessible table use their format, while CSV keeps raw values. Money inherits the chart's currency. Percent values are supplied as percentages, for example `12` for 12%. The right axis applies to vertical bar, line and area charts; horizontal charts use the existing single axis.
+
 ## Chart types and appearance
 
 | Method | |
@@ -730,6 +853,20 @@ Colors can also be set with CSS, for both modes:
 .fi-warp-chart { --fi-warp-chart-c1: #0ea5e9; --fi-warp-chart-c2: #f97316; }
 .dark .fi-warp-chart { --fi-warp-chart-c1: #38bdf8; }
 ```
+
+For 100% stacked bars or areas, use `->percentStacked()` instead of `->stacked()`:
+
+```php
+WarpChart::make('mix')->bar()->percentStacked()
+    ->data(ChartData::make()->labels(['Jan', 'Feb'])
+        ->series('New', [30, 50])->series('Returning', [70, 50]));
+```
+
+| `percentStacked()` argument | Meaning |
+| --- | --- |
+| `condition` | Stack the series and make each category's visible main-series total 100%; bool or closure, default `true` |
+
+The left value axis runs from 0% to 100%. Tooltips show original values and shares; data labels show shares. The accessible table and CSV keep original values. A zero-total category is not drawn. Hiding a series recalculates shares. Comparison, targets and overlays are ignored. Right-axis series keep their own scale and are excluded from the stack. This mode applies only to bar and area charts.
 
 ## Export
 
