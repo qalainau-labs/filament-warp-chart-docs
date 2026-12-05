@@ -996,6 +996,20 @@ Before each release, the full test suite runs on PHP 8.3, 8.4 and 8.5 × Laravel
 ## Static analysis (PHPStan / Larastan)
 The setting methods of the plugin class return the plugin, so `$panel->plugin(FilamentWarpChartPlugin::make()->timezone('Asia/Tokyo'))` passes analysis as it is (no “expects Filament\Contracts\Plugin” error).
 
+## Troubleshooting
+
+### `php artisan warp:doctor`
+
+If something does not work after installing or updating, run:
+
+```bash
+php artisan warp:doctor
+```
+
+It checks every Warp plugin in your app at once and changes nothing: the installed versions and whether Filament and Livewire meet each plugin's minimum, whether `php artisan filament:assets` was run after the last update, whether all Warp migrations have run, saved rows that a tenant panel cannot see, and the queue (the `sync` driver, failed Warp jobs). It exits with code 1 when it finds an error, so you can also run it after a deploy. Add `--json` for a machine-readable report. `php artisan about` also shows a short "Warp" section (versions and assets).
+
+When you contact support, please paste the output.
+
 ## Support
 
 Questions and bug reports: [warpui.com/support](https://warpui.com/support?plugin=chart).

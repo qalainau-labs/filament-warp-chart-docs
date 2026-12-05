@@ -2,7 +2,12 @@
 
 All notable changes to `qalainau/filament-warp-chart` are documented here.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-06
+
+### Added
+
+- `php artisan warp:doctor` checks the installed Warp plugins in one go without changing anything: versions, the Filament and Livewire minimums, assets that were not published with `php artisan filament:assets`, migrations that have not run, saved rows without a tenant, and the queue. `php artisan about` shows a short "Warp" section. With several Warp plugins installed there is still one command and one section.
+- Focus rings and selected states stay visible with Windows high contrast (forced colors) and the increase contrast setting: they are drawn with lines instead of colors and shadows only. Nothing changes for other users.
 
 ## [1.2.0] - 2026-12-03
 
