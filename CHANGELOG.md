@@ -4,6 +4,12 @@ All notable changes to `qalainau/filament-warp-chart` are documented here.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-13
+
+### Fixed
+
+- The values written on a chart (bullet, bar, line, waterfall, treemap, heatmap, sankey, and the middle of a donut) now all use the same short form. Before, only values of 10,000 and more were shortened, so one chart could show “$59.7K” next to “$9,690.36”. Now, when one value is shortened, all of them are (“$59.7K” and “$9.7K”). Tooltips and the data table still show the full amounts.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added
