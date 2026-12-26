@@ -4,6 +4,14 @@ All notable changes to `qalainau/filament-warp-chart` are documented here.
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-26
+
+Run `php artisan filament:assets` after this update.
+
+### Security
+
+- Text that starts with a full-width `＝`, `＋`, `－` or `＠`, or with one of these signs after spaces, is now also written as text in the CSV export, so a spreadsheet does not run it as a formula.
+
 ## [1.4.1] - 2026-12-13
 
 ### Fixed
