@@ -2,7 +2,26 @@
 
 All notable changes to `qalainau/filament-warp-chart` are documented here.
 
-## [Unreleased]
+## [1.5.1] - 2026-12-29
+
+Run `php artisan filament:assets` after this update. If you use `->cache()`, update now and clear your cache once (`php artisan cache:clear`).
+
+### Changed
+
+- `->cache()` keeps a `->data()` or `->pivot()` chart only when you pass `key:`. Without a key the chart is calculated every time. The key can be an array: `->cache(60, key: fn (Get $get) => [$get('rep')])`.
+
+### Fixed
+
+- `->cache()` could show a result that belonged to another user, filter or chart. Every user, tenant, page, database and chart definition now has its own entry. Record lists with link or cell closures are no longer kept.
+- A chart is still drawn when the cache store is down or holds a broken entry.
+- Treemaps are drawn again. In 1.5.0 they stayed blank.
+- Names on light treemap tiles are written in dark text again, also when the color is an `oklch()` value.
+- `minorUnits: true` no longer divides counts, or a right axis with a non-money format or another currency. It now also divides `ChartData::rightAxisSeries()` and the `maxValue()` of a gauge. `RecordColumn` money, `divideBy:` and `date()` settings now apply to `ChartData::records()`.
+- Charts with more than 500 points: clicking or tapping shows the value of that point, every time, grid lines and reference bands stay behind the data, the marks change color with dark mode, goals per item are drawn, `->dataLabels()` works with `->canvas(true)`, and the highest and lowest points are always kept.
+- `->zoomable()`: Shift + drag moves as far as the mouse, plain scrolling moves the page while zoomed, and the zoom stays on the same items when the data changes. Choosing another period no longer leaves an empty chart. A double click resets the zoom without drilling down.
+- Scatter and bubble charts with more than about 100,000 points are drawn instead of failing, and pointing at overlapping bubbles picks the one on top.
+- Reference bands stay see-through in exported images and in print.
+- `->syncCrosshair()` no longer points to a different item when one of the charts is zoomed or uses other dates.
 
 ## [1.5.0] - 2026-12-29
 

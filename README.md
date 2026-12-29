@@ -868,7 +868,7 @@ Bars and a line in one chart: give one series its own type in `ChartData`: `->se
 | `->maxTicks(6)` | Cap the number of category axis labels on dense or narrow charts. |
 | `->crosshair()`, `->syncCrosshair('group')` | Show a vertical crosshair guideline and active point rings; `syncCrosshair()` moves crosshairs together across charts in the same group. |
 | `->zoomable()` | Drag across the plot to zoom, scroll with Ctrl/Cmd + wheel to zoom around the cursor, Shift + drag to pan, double-click or click **Reset zoom** to restore. |
-| `->cache(60)` | Cache resolved chart data in Laravel's cache (automatically isolated by tenant, locale, timezone, SQL + bindings, drill path and linked selections). |
+| `->cache(60)` | Keep the result of a `->query()` chart in Laravel's cache for 60 seconds. Every user, tenant, page, language, time zone, database, filter and drill path has its own entry. `->data()` and `->pivot()` charts are kept only with a `key:` that holds everything their closure reads: `->cache(60, key: fn (Get $get) => [$get('rep'), $get('year')])`. Without a key they are calculated every time. A record list with a link or cell closure is never kept. |
 | `->canvas(bool\|int)`, `->downsample(bool\|int)` | Charts with more than 500 points automatically render marks on a high-DPI Canvas 2D layer with LTTB visual-preserving downsampling while keeping crisp SVG axes and PNG/print export. |
 | `->hideZeroSteps()` | Omit zero-value steps in a waterfall chart (or per step with `ChartData::step(..., hideWhenZero: true)`). |
 | `->drillRecordsUsing(fn ($stage) => …)` | Return a `ChartData::records()` table when a stage is clicked on a custom `->data()` chart such as a funnel. |
