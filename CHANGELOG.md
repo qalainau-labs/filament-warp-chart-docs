@@ -4,6 +4,31 @@ All notable changes to `qalainau/filament-warp-chart` are documented here.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-29
+
+Run `php artisan filament:assets` after this update.
+
+All new options are off by default: charts that do not use them keep the exact same payload, config and HTML as before.
+
+### Added
+
+- **Automatic high-DPI Canvas 2D hybrid rendering & LTTB downsampling**: Cartesian (`bar`, `line`, `area`) and `scatter`/`bubble` charts with more than 500 points automatically render marks on a crisp high-DPI Canvas 2D layer with Largest-Triangle-Three-Buckets visual-preserving downsampling and a single delegated hit overlay (keeping SVG axes, targets, and PNG/print export intact). Control explicitly with `->canvas(bool|int)` and `->downsample(bool|int)`.
+- **Query result caching**: `->cache($ttl, key:, store:)` caches resolved chart data with automatic isolation by tenant, locale, timezone, SQL + bindings, drill path, and linked selections.
+- **Interactive crosshair & zoom/pan**: `->crosshair()` adds a vertical guideline and active point rings; `->syncCrosshair('group')` synchronizes hover crosshairs across charts on the page; `->zoomable()` enables drag-to-zoom, wheel zoom, Shift+drag pan, double-click reset, and a localized Reset zoom button.
+- **Curves, reference lines/bands, negative coloring & tick cap**: `->smooth()` (Fritsch-Carlson monotone cubic spline), `->stepped()`, `->referenceLine()`, `->referenceBand()`, `->negativeColor()` / `ChartData::negativeColor()`, `ChartData::targetSeries()`, and `->maxTicks()`.
+- **Minor currency units (cents)**: `->money('USD', minorUnits: true)` (or `divideBy:`) and `RecordColumn::make('total')->money('USD', minorUnits: true)` scale integer-cent values automatically.
+- **Record columns & funnel drill-down**: `RecordColumn::make('date')->date('D, M j')`, passing `RecordColumn` objects directly to `ChartData::records()`, `->hideZeroSteps()` / `ChartData::step(..., hideWhenZero: true)`, and `->drillRecordsUsing(fn ($stage) => ...)`.
+
+### Performance
+
+- Cached `Intl.DateTimeFormat`, `Intl.NumberFormat`, canvas `textWidth()`, and CSS color resolution in the browser; lazy-evaluated category labels; deferred screen-reader table rebuilds during range dragging and capped huge tables at 500 sampled rows; eliminated per-pixel `querySelectorAll` and redundant tooltip DOM rebuilds on hover.
+- Grouped `perMonth()`, `perQuarter()`, and `perYear()` directly by month/year in SQL (SQLite, MySQL, MariaDB, PostgreSQL), reducing fetched rows by 30×–365× and removing per-day `CarbonImmutable::parse()` overhead.
+
+### Fixed
+
+- Waterfall zero steps now display unsigned (`$0` instead of `+$0`), and waterfall tooltips avoid obscuring the value label above each bar.
+- Funnel data labels now follow the same compact formatting rule (`valuesFor`) as bar, line, and waterfall charts.
+
 ## [1.4.2] - 2026-12-26
 
 Run `php artisan filament:assets` after this update.

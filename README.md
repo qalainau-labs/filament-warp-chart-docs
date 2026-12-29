@@ -570,6 +570,28 @@ public function content(Schema $schema): Schema
 
 There is nothing to wire up and no event to dispatch: the charts are part of the page, so they are rendered with it. On dashboards, widgets read `$this->pageFilters` the same way.
 
+To add a filter that belongs to a single widget, put a live `Select` (or any Filament field) right above the chart in `chartSchema()` and read it with `Get $get`:
+
+```php
+protected function chartSchema(): array
+{
+    return [
+        Select::make('rep')
+            ->options(SalesRep::pluck('name', 'id'))
+            ->placeholder('All reps')
+            ->live(),
+
+        WarpChart::make('sales')
+            ->line()
+            ->money('USD')
+            ->query(fn (Get $get) => Order::query()
+                ->when($get('rep'), fn ($query, $rep) => $query->where('sales_rep_id', $rep)))
+            ->perMonth('ordered_at')
+            ->sum('total', 'Sales'),
+    ];
+}
+```
+
 ## Linked charts
 
 ![A donut with “Paper” selected; the charts beside and below it show only Paper](https://raw.githubusercontent.com/qalainau-labs/filament-warp-chart-docs/main/art/linked.png)
@@ -838,7 +860,18 @@ Bars and a line in one chart: give one series its own type in `ChartData`: `->se
 | --- | --- |
 | `->heading('Sales')`, `->description('…')` | Text above the chart. Inside a `Section` you usually do not need them. |
 | `->height(320)` | Height in pixels (280 by default). The width follows the container. |
-| `->money('USD')`, `->numeric(1)`, `->percent()` | How values are written. `money()` without a currency uses the plugin's `currency()`. `percent()` expects 0–100. |
+| `->money('USD')`, `->numeric(1)`, `->percent()` | How values are written. `money()` without a currency uses the plugin's `currency()`. Pass `minorUnits: true` (or `divideBy: 100`) when amounts are stored as integer cents. `percent()` expects 0–100. |
+| `->smooth()`, `->stepped()` | Draw lines and areas as a monotone cubic spline (no overshoot) or as stepped segments. |
+| `->negativeColor('#dc2626')` | Color below-zero bars, lines and areas differently (or per series with `ChartData::negativeColor()`). |
+| `->referenceLine(0, 'Zero', '#dc2626')` | Draw a horizontal (or vertical for horizontal bars) reference line across the plot. |
+| `->referenceBand(-5000, 0, 'Deficit', '#fee2e2')` | Shade a value band behind the chart. |
+| `->maxTicks(6)` | Cap the number of category axis labels on dense or narrow charts. |
+| `->crosshair()`, `->syncCrosshair('group')` | Show a vertical crosshair guideline and active point rings; `syncCrosshair()` moves crosshairs together across charts in the same group. |
+| `->zoomable()` | Drag across the plot to zoom, scroll with Ctrl/Cmd + wheel to zoom around the cursor, Shift + drag to pan, double-click or click **Reset zoom** to restore. |
+| `->cache(60)` | Cache resolved chart data in Laravel's cache (automatically isolated by tenant, locale, timezone, SQL + bindings, drill path and linked selections). |
+| `->canvas(bool\|int)`, `->downsample(bool\|int)` | Charts with more than 500 points automatically render marks on a high-DPI Canvas 2D layer with LTTB visual-preserving downsampling while keeping crisp SVG axes and PNG/print export. |
+| `->hideZeroSteps()` | Omit zero-value steps in a waterfall chart (or per step with `ChartData::step(..., hideWhenZero: true)`). |
+| `->drillRecordsUsing(fn ($stage) => …)` | Return a `ChartData::records()` table when a stage is clicked on a custom `->data()` chart such as a funnel. |
 | `->prefix('~')`, `->suffix(' h')` | Text around every value. |
 | `->valueLabel('Orders')` | The name of the value axis, shown small at the top left. Without it, a chart with a single series shows the name of that series, and a number without a heading shows it above the number. `->valueLabel(false)` hides it. |
 | `->dataLabels()` | Write each value at the end of its bar or above its point, in the short form of the axis (`$42K`). For bars that are not stacked and for lines, where the text fits. |
